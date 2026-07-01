@@ -1,0 +1,82 @@
+MSc Project Progress Log 02
+
+Objective
+
+Complete the machine learning pipeline for the AI-Based Workplace
+Burnout Detection System using a leakage-free methodology.
+
+Completed
+
+-   Project structure created.
+-   Dataset loaded (150,000 × 25).
+-   Data inspected (no missing values, no duplicates).
+-   Binary target created (Low=0, Moderate/High=1).
+-   Leakage columns removed (burnout_level, burnout_score).
+-   Stratified resize to 50,000 rows.
+-   80/20 stratified train-test split.
+-   One-Hot Encoding applied.
+-   SMOTE applied only to training data.
+-   Random Forest trained with 5-fold cross-validation.
+-   XGBoost trained with 5-fold cross-validation.
+-   Model comparison completed.
+-   SHAP explainability completed.
+-   Feature engineering completed.
+-   Feature-engineered models retrained.
+
+Baseline Results
+
+Random Forest Accuracy: 0.9243 F1: 0.6839 ROC-AUC: 0.9513
+
+XGBoost Accuracy: 0.9244 F1: 0.6929 ROC-AUC: 0.9566
+
+Winner: XGBoost
+
+Feature Engineering Results
+
+Random Forest Accuracy: 0.9270 F1: 0.7023 ROC-AUC: 0.9556
+
+XGBoost Accuracy: 0.9277 F1: 0.7021 ROC-AUC: 0.9580
+
+Winner (by F1): Random Forest
+
+Engineered Features
+
+-   mental_health_index
+-   workload_index
+-   work_life_support_index
+-   lifestyle_index
+-   screen_workload_interaction
+
+SHAP Top Features
+
+1.  stress_level
+2.  work_hours_per_week
+3.  work_life_balance
+4.  anxiety_score
+5.  depression_score
+
+Key Methodology Decisions
+
+-   Binary classification.
+-   Removed target leakage.
+-   Stratified sampling.
+-   SMOTE on training data only.
+-   Cross-validation before final evaluation.
+-   SHAP-guided feature engineering.
+
+Problems Solved
+
+-   Fixed FileNotFoundError by running from project root.
+-   Fixed Matplotlib backend using matplotlib.use(‘Agg’).
+
+Files Created
+
+data_loader.py preprocess.py balance_data.py feature_engineering.py
+split_data.py encoding.py smote_balance.py random_forest.py
+xgboost_model.py compare_models.py shap_analysis.py main.py
+
+Conclusion
+
+The complete ML pipeline is functional. Feature engineering improved
+overall predictive performance and produced a stronger final model
+suitable for the MSc dissertation.
