@@ -3,32 +3,32 @@ XGBOOST MODEL RESULTS
 
 5-Fold Cross Validation Results
 --------------------------------
-CV Accuracy: 0.9582
-CV Precision: 0.9601
-CV Recall: 0.9562
-CV F1: 0.9582
-CV ROC-AUC: 0.9943
+CV Accuracy: 0.9584
+CV Precision: 0.9590
+CV Recall: 0.9578
+CV F1: 0.9584
+CV ROC-AUC: 0.9941
 
 Final Test Set Results
 ----------------------
-Test Accuracy: 0.9277
-Test Precision: 0.7088
-Test Recall: 0.6955
-Test F1: 0.7021
-Test ROC-AUC: 0.9580
+Test Accuracy: 0.9244
+Test Precision: 0.6896
+Test Recall: 0.6963
+Test F1: 0.6929
+Test ROC-AUC: 0.9566
 
 Confusion Matrix
 ----------------
-[[8425  350]
- [ 373  852]]
+[[8391  384]
+ [ 372  853]]
 
 Classification Report
 ---------------------
               precision    recall  f1-score   support
 
            0       0.96      0.96      0.96      8775
-           1       0.71      0.70      0.70      1225
+           1       0.69      0.70      0.69      1225
 
-    accuracy                           0.93     10000
-   macro avg       0.83      0.83      0.83     10000
-weighted avg       0.93      0.93      0.93     10000
+    accuracy                           0.92     10000
+   macro avg       0.82      0.83      0.82     10000
+weighted avg       0.92      0.92      0.92     10000

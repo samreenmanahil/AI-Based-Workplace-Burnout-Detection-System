@@ -1,43 +1,38 @@
 Feature,Importance
-stress_level,0.164036
-mental_health_index,0.11787069
-has_therapy,0.06527503
-company_size_Large,0.050449133
-gender_Male,0.050094556
-work_mode_Remote,0.047988076
-work_mode_Onsite,0.047557484
-company_size_Startup,0.0470279
-work_mode_Hybrid,0.044355202
-company_size_Mid-size,0.041654505
-company_size_MNC,0.04119251
-gender_Female,0.032668937
-job_role_Software Engineer,0.027127938
-job_role_Data Scientist,0.024297284
-job_role_ML Engineer,0.022278335
-job_role_Frontend Developer,0.022076592
-workload_index,0.01804544
-work_life_support_index,0.017003579
-job_role_Backend Developer,0.01595039
-job_role_Product Manager,0.014432984
-work_hours_per_week,0.014033873
-job_role_DevOps,0.013809124
-work_life_balance,0.008353156
-job_role_QA Engineer,0.0074152956
-meetings_per_day,0.006196663
-gender_Non-binary,0.0050834287
-anxiety_score,0.0049533066
-physical_activity_days,0.0046325754
-overtime_hours,0.0027364392
-depression_score,0.0023546983
-seeks_professional_help,0.0022790707
-screen_workload_interaction,0.001988107
-caffeine_intake,0.001971896
-sleep_hours,0.0017139675
-social_support_score,0.0016289074
-deadlines_missed,0.0014679516
-manager_support,0.0014624059
-experience_years,0.0014180226
-age,0.0013631728
-job_satisfaction,0.0013028963
-screen_time_hours,0.0012796327
-lifestyle_index,0.0011728193
+stress_level,0.17501664
+has_therapy,0.09042979
+work_mode_Hybrid,0.063788466
+company_size_Startup,0.05949368
+gender_Male,0.057091177
+work_mode_Remote,0.051365934
+company_size_Large,0.04861315
+company_size_MNC,0.045845002
+company_size_Mid-size,0.045575645
+job_role_Software Engineer,0.04116882
+work_mode_Onsite,0.03572488
+gender_Female,0.034725808
+depression_score,0.034502488
+job_role_Frontend Developer,0.027037298
+job_role_Data Scientist,0.022726566
+job_role_ML Engineer,0.021930646
+work_hours_per_week,0.017732138
+anxiety_score,0.016221752
+job_role_Product Manager,0.015946267
+job_role_DevOps,0.014863089
+job_role_Backend Developer,0.014527713
+work_life_balance,0.013176678
+manager_support,0.009714976
+overtime_hours,0.008032912
+meetings_per_day,0.0051591992
+gender_Non-binary,0.005028528
+job_role_QA Engineer,0.003970598
+physical_activity_days,0.0036888183
+seeks_professional_help,0.0029481235
+sleep_hours,0.002139148
+caffeine_intake,0.0021020644
+deadlines_missed,0.001986998
+social_support_score,0.0019100531
+experience_years,0.0017195881
+screen_time_hours,0.0015494254
+job_satisfaction,0.0012857231
+age,0.0012602482
