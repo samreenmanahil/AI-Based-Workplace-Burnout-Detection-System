@@ -1,3 +1,3 @@
-Model,Accuracy,Precision,Recall,F1 Score,ROC-AUC
-Random Forest,0.9243,0.7,0.6686,0.6839,0.9513
-XGBoost,0.9244,0.6896,0.6963,0.6929,0.9566
+Model,CV Accuracy,CV Precision,CV Recall,CV F1,CV ROC-AUC,CV Accuracy Standard Deviation,CV Precision Standard Deviation,CV Recall Standard Deviation,CV F1 Standard Deviation,CV ROC-AUC Standard Deviation,Selected
+Random Forest,0.925975,0.695825,0.703594,0.699628,0.956096,0.001321,0.005524,0.01188,0.006638,0.001121,False
+XGBoost,0.9278,0.710733,0.693392,0.701834,0.959448,0.001478,0.010395,0.01035,0.004923,0.001246,True

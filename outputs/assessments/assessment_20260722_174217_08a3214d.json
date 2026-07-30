@@ -1,0 +1,72 @@
+{
+  "assessment_id": "08a3214dc7bf4cd3b3e86e293fdea4e5",
+  "created_at_utc": "2026-07-22T17:42:17.598892+00:00",
+  "employee_data": {
+    "age": 30,
+    "gender": "Female",
+    "job_role": "Backend Developer",
+    "experience_years": 5.0,
+    "company_size": "Large",
+    "work_mode": "Hybrid",
+    "work_hours_per_week": 40.0,
+    "overtime_hours": 5.0,
+    "meetings_per_day": 3.0,
+    "deadlines_missed": 0.0,
+    "screen_time_hours": 8.0,
+    "caffeine_intake": 2.0,
+    "job_satisfaction": 5.0,
+    "manager_support": 5.0,
+    "work_life_balance": 5.0,
+    "sleep_hours": 7.0,
+    "physical_activity_days": 3.0,
+    "social_support_score": 5.0,
+    "has_therapy": 0.0,
+    "stress_level": 5.0,
+    "anxiety_score": 5.0,
+    "depression_score": 5.0,
+    "seeks_professional_help": 0.0
+  },
+  "feedback_text": "I am very stressed due to long working hours and sleep schedule ",
+  "ml_result": {
+    "ml_available": true,
+    "ml_score": 0.0066830976866185665,
+    "ml_percentage": 0.6683097686618567,
+    "prediction": 0,
+    "risk_label": "Low burnout risk",
+    "threshold": 0.5,
+    "pipeline_name": "feature_engineered",
+    "model_type": "XGBClassifier",
+    "feature_count": 42,
+    "error": null,
+    "available": true
+  },
+  "nlp_result": {
+    "available": false,
+    "error": "NLP model not found: C:\\Users\\Samreen Manahil\\Desktop\\My MSc Project\\models\\nlp\\nlp_model.joblib. Export the trained NLP pipeline as nlp_model.joblib."
+  },
+  "cv_result": {
+    "available": false,
+    "error": "CV analysis failed: float() argument must be a string or a real number, not 'NoneType'"
+  },
+  "fusion_result": {
+    "available": true,
+    "fusion_score": 0.0066830976866185665,
+    "prediction": 0,
+    "risk_band": "Low",
+    "threshold": 0.5,
+    "scores_used": {
+      "ml": 0.0066830976866185665
+    },
+    "weights_used": {
+      "ml": 1.0
+    },
+    "weighted_contributions": {
+      "ml": 0.0066830976866185665
+    },
+    "missing_modalities": [
+      "nlp",
+      "cv"
+    ],
+    "method": "normalised weighted average"
+  }
+}

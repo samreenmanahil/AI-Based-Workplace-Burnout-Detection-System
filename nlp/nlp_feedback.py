@@ -23,10 +23,11 @@ It is not a clinical or medical diagnosis.
 from __future__ import annotations
 
 from typing import Any
+from nlp.save_results import save_nlp_result
 
 from transformers import pipeline
 
-from save_results import save_nlp_result
+# from save_results import save_nlp_result
 
 
 # =========================================================

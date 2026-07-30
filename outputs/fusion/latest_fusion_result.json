@@ -1,0 +1,46 @@
+{
+    "fusion_available": true,
+    "fusion_method": "weighted_score_level_fusion",
+    "final_score": 0.615,
+    "final_score_percentage": 61.5,
+    "binary_prediction": 1,
+    "binary_label": "Elevated burnout risk",
+    "decision_threshold": 0.5,
+    "risk_level": "Moderate",
+    "risk_boundaries": {
+        "low": "score < 0.40",
+        "moderate": "0.40 <= score < 0.70",
+        "high": "score >= 0.70"
+    },
+    "scores": {
+        "ml_score": 0.72,
+        "nlp_score": 0.65,
+        "cv_score": 0.3
+    },
+    "configured_weights": {
+        "ml": 0.5,
+        "nlp": 0.3,
+        "cv": 0.2
+    },
+    "effective_weights": {
+        "ml": 0.5,
+        "nlp": 0.3,
+        "cv": 0.2
+    },
+    "weighted_contributions": {
+        "ml_contribution": 0.36,
+        "nlp_contribution": 0.195,
+        "cv_contribution": 0.06
+    },
+    "available_modalities": [
+        "ml",
+        "nlp",
+        "cv"
+    ],
+    "unavailable_modalities": [],
+    "unavailable_reasons": {},
+    "all_modalities_available": true,
+    "interpretation": "The combined system indicates a moderate burnout-risk signal. The strongest available signal came from structured questionnaire data. This result is intended for early risk screening and decision support, not clinical diagnosis.",
+    "disclaimer": "This system estimates workplace burnout risk for research and decision-support purposes. It is not a medical or psychological diagnosis. The Computer Vision component represents supporting facial-expression evidence only.",
+    "generated_at_utc": "2026-07-21T19:21:53.478494+00:00"
+}

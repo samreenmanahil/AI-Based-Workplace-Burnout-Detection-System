@@ -1,0 +1,32 @@
+{
+    "pipeline_name": "baseline",
+    "archived_at": "2026-07-21T19:37:44+01:00",
+    "model_directory": "C:\\Users\\Samreen Manahil\\Desktop\\My MSc Project\\models\\baseline",
+    "output_directory": "C:\\Users\\Samreen Manahil\\Desktop\\My MSc Project\\outputs\\baseline",
+    "model_files": [
+        "random_forest_model.joblib",
+        "xgboost_model.joblib",
+        "best_model.joblib",
+        "onehot_encoder.joblib"
+    ],
+    "output_files": [
+        "resized_50k_dataset.csv",
+        "X_train.csv",
+        "X_test.csv",
+        "y_train.csv",
+        "y_test.csv",
+        "X_train_encoded.csv",
+        "X_test_encoded.csv",
+        "random_forest_results.txt",
+        "random_forest_feature_importance.csv",
+        "xgboost_results.txt",
+        "xgboost_feature_importance.csv",
+        "model_comparison.csv",
+        "shap_summary_plot.png",
+        "shap_bar_plot.png",
+        "shap_waterfall_plot.png",
+        "shap_feature_importance.csv"
+    ],
+    "best_model_path": "C:\\Users\\Samreen Manahil\\Desktop\\My MSc Project\\models\\baseline\\best_model.joblib",
+    "encoder_path": "C:\\Users\\Samreen Manahil\\Desktop\\My MSc Project\\models\\baseline\\onehot_encoder.joblib"
+}

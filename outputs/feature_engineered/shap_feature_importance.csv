@@ -1,0 +1,43 @@
+Feature,Mean_Absolute_SHAP_Value
+mental_health_index,1.492843
+stress_level,0.81326526
+work_life_support_index,0.73488337
+workload_index,0.7197279
+work_hours_per_week,0.29346877
+has_therapy,0.28099337
+work_life_balance,0.27329946
+anxiety_score,0.13101648
+work_mode_Hybrid,0.109756105
+job_role_Software Engineer,0.10456625
+company_size_Large,0.10212772
+gender_Female,0.101931386
+work_mode_Remote,0.09430864
+company_size_Startup,0.08764028
+company_size_Mid-size,0.08362539
+gender_Male,0.08193188
+job_role_Data Scientist,0.06791166
+company_size_MNC,0.06688417
+work_mode_Onsite,0.064293414
+meetings_per_day,0.062399678
+physical_activity_days,0.05276409
+overtime_hours,0.045658626
+job_role_Frontend Developer,0.03838331
+job_role_ML Engineer,0.03530234
+depression_score,0.034751143
+job_role_Backend Developer,0.032103214
+job_role_DevOps,0.028491605
+manager_support,0.027183026
+seeks_professional_help,0.024743035
+job_role_Product Manager,0.024393793
+screen_workload_interaction,0.02074056
+social_support_score,0.017970476
+experience_years,0.016548518
+sleep_hours,0.013225392
+caffeine_intake,0.0118704485
+job_role_QA Engineer,0.011807858
+screen_time_hours,0.010423078
+job_satisfaction,0.009237987
+deadlines_missed,0.009176441
+age,0.008411197
+lifestyle_index,0.007817627
+gender_Non-binary,0.006938683

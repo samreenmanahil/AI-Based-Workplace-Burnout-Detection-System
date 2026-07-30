@@ -1,0 +1,145 @@
+{
+  "assessment_id": "fbcf9a0341ba468b8aee94f57561ac71",
+  "created_at_utc": "2026-07-22T18:33:30.808518+00:00",
+  "employee_data": {
+    "age": 30,
+    "gender": "Female",
+    "job_role": "Backend Developer",
+    "experience_years": 5.0,
+    "company_size": "Large",
+    "work_mode": "Onsite",
+    "work_hours_per_week": 65.0,
+    "overtime_hours": 20.0,
+    "meetings_per_day": 8.0,
+    "deadlines_missed": 5.0,
+    "screen_time_hours": 13.0,
+    "caffeine_intake": 3.0,
+    "job_satisfaction": 1.0,
+    "manager_support": 1.0,
+    "work_life_balance": 1.0,
+    "sleep_hours": 5.0,
+    "physical_activity_days": 0.0,
+    "social_support_score": 1.0,
+    "has_therapy": 0.0,
+    "stress_level": 5.0,
+    "anxiety_score": 5.0,
+    "depression_score": 6.0,
+    "seeks_professional_help": 0.0
+  },
+  "feedback_text": "my sleep is disturbed due to this tiring work",
+  "ml_result": {
+    "ml_available": true,
+    "ml_score": 0.820225179195404,
+    "ml_percentage": 82.0225179195404,
+    "prediction": 1,
+    "risk_label": "Elevated burnout risk",
+    "threshold": 0.5,
+    "pipeline_name": "feature_engineered",
+    "model_type": "XGBClassifier",
+    "feature_count": 42,
+    "error": null,
+    "available": true
+  },
+  "nlp_result": {
+    "model_name": "typeform/distilbert-base-uncased-mnli",
+    "model_method": "DistilBERT MNLI Zero-Shot Classification",
+    "feedback": "my sleep is disturbed due to this tiring work",
+    "category_scores": {
+      "emotional exhaustion and burnout": 0.9968,
+      "workplace stress and overload": 0.9905,
+      "job dissatisfaction": 0.8528,
+      "neutral workplace experience": 0.3138,
+      "positive workplace wellbeing": 0.0002
+    },
+    "dominant_category": "emotional exhaustion and burnout",
+    "nlp_burnout_signal": 0.8808,
+    "fusion_score": 0.8808,
+    "risk_threshold": 0.5,
+    "nlp_risk_level": "Elevated Burnout Risk",
+    "interpretation": "The employee feedback contains strong textual evidence associated with emotional exhaustion, workplace stress, overload, or burnout. The NLP module therefore identifies an elevated textual burnout-risk signal.",
+    "available": true,
+    "nlp_score": 0.8808,
+    "prediction": 1,
+    "label": "Elevated Burnout Risk",
+    "error": null
+  },
+  "cv_result": {
+    "cv_available": true,
+    "cv_score": 0.16,
+    "cv_score_percentage": 16.0,
+    "negative_emotion_mass": 0.2758,
+    "dominant_emotion": "neutral",
+    "dominant_confidence": 0.7241,
+    "valid_frame_ratio": 1.0,
+    "frames_requested": 15,
+    "frames_analysed": 15,
+    "frames_rejected": 0,
+    "model_name": "DeepFace pretrained facial-expression model",
+    "detector_backend": "opencv",
+    "score_details": {
+      "visual_negative_affect_score": 0.16,
+      "visual_negative_affect_percentage": 16.0,
+      "weighted_negative_component": 0.1601,
+      "happiness_reduction": 0.0,
+      "negative_emotion_mass": 0.2758,
+      "dominant_emotion": "neutral",
+      "dominant_confidence": 0.7241,
+      "normalised_emotions": {
+        "angry": 0.0402,
+        "disgust": 0.0001,
+        "fear": 0.0281,
+        "happy": 0.0001,
+        "sad": 0.2074,
+        "surprise": 0.0,
+        "neutral": 0.7241
+      }
+    },
+    "disclaimer": "This score represents visual facial-expression evidence only. It does not independently diagnose burnout, stress, depression, or anxiety.",
+    "emotion_analysis": {
+      "model_name": "DeepFace pretrained facial-expression model",
+      "detector_backend": "opencv",
+      "frames_requested": 15,
+      "frames_analysed": 15,
+      "frames_rejected": 0,
+      "valid_frame_ratio": 1.0,
+      "averaged_emotions": {
+        "angry": 0.04019171786024267,
+        "disgust": 0.00010073607736482984,
+        "fear": 0.028094515585452465,
+        "happy": 0.00010318459091040372,
+        "sad": 0.20738067241305622,
+        "surprise": 2.5835064143166743e-05,
+        "neutral": 0.7241033384088303
+      },
+      "dominant_emotion": "neutral",
+      "dominant_confidence": 0.7241,
+      "failed_frame_details": []
+    },
+    "available": true,
+    "prediction": 0
+  },
+  "fusion_result": {
+    "available": true,
+    "fusion_score": 0.706352589597702,
+    "prediction": 1,
+    "risk_band": "High",
+    "threshold": 0.5,
+    "scores_used": {
+      "ml": 0.820225179195404,
+      "nlp": 0.8808,
+      "cv": 0.16
+    },
+    "weights_used": {
+      "ml": 0.5,
+      "nlp": 0.3,
+      "cv": 0.2
+    },
+    "weighted_contributions": {
+      "ml": 0.410112589597702,
+      "nlp": 0.26424,
+      "cv": 0.032
+    },
+    "missing_modalities": [],
+    "method": "normalised weighted average"
+  }
+}

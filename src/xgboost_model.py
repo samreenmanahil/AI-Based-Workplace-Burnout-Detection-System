@@ -1,55 +1,134 @@
+"""
+XGBoost training module.
+
+Methodology
+-----------
+1. Load the original encoded training data.
+2. Apply SMOTE inside each cross-validation training fold.
+3. Calculate 5-fold cross-validation metrics.
+4. Apply SMOTE to the complete training set.
+5. Train a final XGBoost candidate model.
+6. Save the candidate model.
+
+The test set is not used in this file.
+
+The final test set is evaluated only after model selection
+inside compare_models.py.
+"""
+
 import os
+
 import pandas as pd
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline
 
 from joblib import dump
+
 from xgboost import XGBClassifier
 
-from sklearn.model_selection import cross_validate, StratifiedKFold
 from sklearn.metrics import (
-    accuracy_score,
+    make_scorer,
     precision_score,
     recall_score,
     f1_score,
-    roc_auc_score,
-    confusion_matrix,
-    classification_report,
-    RocCurveDisplay,
+)
+from sklearn.model_selection import (
+    cross_validate,
+    StratifiedKFold,
 )
 
 
-X_TRAIN_PATH = os.path.join("outputs", "X_train_smote.csv")
-Y_TRAIN_PATH = os.path.join("outputs", "y_train_smote.csv")
-X_TEST_PATH = os.path.join("outputs", "X_test_encoded.csv")
-Y_TEST_PATH = os.path.join("outputs", "y_test.csv")
+# ==========================================================
+# FILE PATHS
+# ==========================================================
 
-MODEL_PATH = os.path.join("models", "xgboost_model.joblib")
-RESULT_PATH = os.path.join("outputs", "xgboost_results.txt")
-ROC_PATH = os.path.join("outputs", "xgboost_roc_curve.png")
-FEATURE_IMPORTANCE_PATH = os.path.join("outputs", "xgboost_feature_importance.csv")
+X_TRAIN_PATH = os.path.join(
+    "outputs",
+    "X_train_encoded.csv",
+)
+
+Y_TRAIN_PATH = os.path.join(
+    "outputs",
+    "y_train.csv",
+)
+
+MODEL_PATH = os.path.join(
+    "models",
+    "xgboost_model.joblib",
+)
+
+RESULT_PATH = os.path.join(
+    "outputs",
+    "xgboost_results.txt",
+)
+
+FEATURE_IMPORTANCE_PATH = os.path.join(
+    "outputs",
+    "xgboost_feature_importance.csv",
+)
 
 
-def load_data():
-    print("\nLoading training and testing data...")
+# ==========================================================
+# LOAD TRAINING DATA
+# ==========================================================
 
-    X_train = pd.read_csv(X_TRAIN_PATH)
-    y_train = pd.read_csv(Y_TRAIN_PATH).squeeze()
+def load_training_data():
+    """
+    Load the original encoded training data.
 
-    X_test = pd.read_csv(X_TEST_PATH)
-    y_test = pd.read_csv(Y_TEST_PATH).squeeze()
+    Important:
+    This data has not been processed by SMOTE.
+    """
 
-    print("X_train:", X_train.shape)
-    print("y_train:", y_train.shape)
-    print("X_test :", X_test.shape)
-    print("y_test :", y_test.shape)
+    print("\nLoading original encoded training data...")
 
-    return X_train, X_test, y_train, y_test
+    if not os.path.exists(X_TRAIN_PATH):
+        raise FileNotFoundError(
+            f"Training features were not found at:\n"
+            f"{X_TRAIN_PATH}\n\n"
+            "Please run split_data.py and encoding.py first."
+        )
 
+    if not os.path.exists(Y_TRAIN_PATH):
+        raise FileNotFoundError(
+            f"Training labels were not found at:\n"
+            f"{Y_TRAIN_PATH}\n\n"
+            "Please run split_data.py first."
+        )
+
+    X_train = pd.read_csv(
+        X_TRAIN_PATH
+    )
+
+    y_train = pd.read_csv(
+        Y_TRAIN_PATH
+    ).squeeze("columns")
+
+    if len(X_train) != len(y_train):
+        raise ValueError(
+            "The number of training feature rows does not "
+            "match the number of training labels."
+        )
+
+    print("X_train shape:", X_train.shape)
+    print("y_train shape:", y_train.shape)
+
+    print("\nOriginal training target distribution:")
+    print(y_train.value_counts())
+
+    return X_train, y_train
+
+
+# ==========================================================
+# MODEL
+# ==========================================================
 
 def build_model():
+    """
+    Create a new XGBoost classifier.
+    """
+
     return XGBClassifier(
         n_estimators=200,
         max_depth=5,
@@ -58,157 +137,359 @@ def build_model():
         colsample_bytree=0.9,
         eval_metric="logloss",
         random_state=42,
-        n_jobs=-1
+        n_jobs=-1,
     )
 
 
-def run_cross_validation(model, X_train, y_train):
-    print("\nStarting 5-Fold Cross Validation...")
+def build_cross_validation_pipeline():
+    """
+    Create a pipeline that applies SMOTE inside each
+    cross-validation training fold.
+
+    The validation portion of each fold is never processed
+    by SMOTE.
+    """
+
+    return Pipeline(
+        steps=[
+            (
+                "smote",
+                SMOTE(
+                    random_state=42,
+                ),
+            ),
+            (
+                "model",
+                build_model(),
+            ),
+        ]
+    )
+
+
+# ==========================================================
+# CROSS-VALIDATION
+# ==========================================================
+
+def run_cross_validation(
+    X_train,
+    y_train,
+):
+    """
+    Run leakage-safe stratified 5-fold cross-validation.
+    """
+
+    print("\nStarting leakage-safe 5-fold cross-validation...")
 
     cv = StratifiedKFold(
         n_splits=5,
         shuffle=True,
-        random_state=42
+        random_state=42,
+    )
+
+    precision_scorer = make_scorer(
+        precision_score,
+        zero_division=0,
+    )
+
+    recall_scorer = make_scorer(
+        recall_score,
+        zero_division=0,
+    )
+
+    f1_scorer = make_scorer(
+        f1_score,
+        zero_division=0,
     )
 
     scoring = {
         "accuracy": "accuracy",
-        "precision": "precision",
-        "recall": "recall",
-        "f1": "f1",
-        "roc_auc": "roc_auc"
+        "precision": precision_scorer,
+        "recall": recall_scorer,
+        "f1": f1_scorer,
+        "roc_auc": "roc_auc",
     }
 
+    cv_pipeline = (
+        build_cross_validation_pipeline()
+    )
+
     scores = cross_validate(
-        model,
-        X_train,
-        y_train,
+        estimator=cv_pipeline,
+        X=X_train,
+        y=y_train,
         cv=cv,
         scoring=scoring,
-        n_jobs=-1
+        n_jobs=-1,
+        return_train_score=False,
+        error_score="raise",
     )
 
     cv_results = {
-        "CV Accuracy": scores["test_accuracy"].mean(),
-        "CV Precision": scores["test_precision"].mean(),
-        "CV Recall": scores["test_recall"].mean(),
-        "CV F1": scores["test_f1"].mean(),
-        "CV ROC-AUC": scores["test_roc_auc"].mean()
+        "CV Accuracy": float(
+            scores["test_accuracy"].mean()
+        ),
+        "CV Precision": float(
+            scores["test_precision"].mean()
+        ),
+        "CV Recall": float(
+            scores["test_recall"].mean()
+        ),
+        "CV F1": float(
+            scores["test_f1"].mean()
+        ),
+        "CV ROC-AUC": float(
+            scores["test_roc_auc"].mean()
+        ),
+        "CV Accuracy Standard Deviation": float(
+            scores["test_accuracy"].std()
+        ),
+        "CV Precision Standard Deviation": float(
+            scores["test_precision"].std()
+        ),
+        "CV Recall Standard Deviation": float(
+            scores["test_recall"].std()
+        ),
+        "CV F1 Standard Deviation": float(
+            scores["test_f1"].std()
+        ),
+        "CV ROC-AUC Standard Deviation": float(
+            scores["test_roc_auc"].std()
+        ),
     }
 
-    print("\nCross Validation Results:")
+    print("\nCross-validation results:")
+
     for metric, value in cv_results.items():
-        print(f"{metric}: {value:.4f}")
+        print(
+            f"{metric}: {value:.4f}"
+        )
 
     return cv_results
 
 
-def evaluate_model(model, X_test, y_test):
-    print("\nEvaluating XGBoost on untouched test set...")
+# ==========================================================
+# FINAL CANDIDATE TRAINING
+# ==========================================================
 
-    y_pred = model.predict(X_test)
-    y_prob = model.predict_proba(X_test)[:, 1]
+def train_final_candidate(
+    X_train,
+    y_train,
+):
+    """
+    Apply SMOTE to the complete training set and train the
+    final XGBoost candidate.
 
-    test_results = {
-        "Test Accuracy": accuracy_score(y_test, y_pred),
-        "Test Precision": precision_score(y_test, y_pred),
-        "Test Recall": recall_score(y_test, y_pred),
-        "Test F1": f1_score(y_test, y_pred),
-        "Test ROC-AUC": roc_auc_score(y_test, y_prob)
-    }
+    The test set remains untouched.
+    """
 
-    cm = confusion_matrix(y_test, y_pred)
-    report = classification_report(y_test, y_pred)
+    print(
+        "\nApplying SMOTE to the complete training set "
+        "for final candidate training..."
+    )
 
-    print("\nTest Results:")
-    for metric, value in test_results.items():
-        print(f"{metric}: {value:.4f}")
+    smote = SMOTE(
+        random_state=42,
+    )
 
-    print("\nConfusion Matrix:")
-    print(cm)
+    X_train_smote, y_train_smote = (
+        smote.fit_resample(
+            X_train,
+            y_train,
+        )
+    )
 
-    print("\nClassification Report:")
-    print(report)
+    print("\nTarget distribution after final-training SMOTE:")
+    print(
+        pd.Series(
+            y_train_smote
+        ).value_counts()
+    )
 
-    return test_results, cm, report
-
-
-def save_roc_curve(model, X_test, y_test):
-    RocCurveDisplay.from_estimator(model, X_test, y_test)
-    plt.title("XGBoost ROC Curve")
-    plt.savefig(ROC_PATH, bbox_inches="tight")
-    plt.close()
-
-    print("ROC curve saved to:", ROC_PATH)
-
-
-def save_feature_importance(model, feature_names):
-    importance_df = pd.DataFrame({
-        "Feature": feature_names,
-        "Importance": model.feature_importances_
-    }).sort_values(by="Importance", ascending=False)
-
-    importance_df.to_csv(FEATURE_IMPORTANCE_PATH, index=False)
-
-    print("Feature importance saved to:", FEATURE_IMPORTANCE_PATH)
-
-
-def save_results(cv_results, test_results, cm, report):
-    with open(RESULT_PATH, "w") as f:
-        f.write("XGBOOST MODEL RESULTS\n")
-        f.write("=====================\n\n")
-
-        f.write("5-Fold Cross Validation Results\n")
-        f.write("--------------------------------\n")
-        for metric, value in cv_results.items():
-            f.write(f"{metric}: {value:.4f}\n")
-
-        f.write("\nFinal Test Set Results\n")
-        f.write("----------------------\n")
-        for metric, value in test_results.items():
-            f.write(f"{metric}: {value:.4f}\n")
-
-        f.write("\nConfusion Matrix\n")
-        f.write("----------------\n")
-        f.write(str(cm))
-
-        f.write("\n\nClassification Report\n")
-        f.write("---------------------\n")
-        f.write(report)
-
-    print("Results saved to:", RESULT_PATH)
-
-
-def train_xgboost():
-    print("=" * 70)
-    print("STEP: XGBOOST TRAINING")
-    print("=" * 70)
-
-    os.makedirs("models", exist_ok=True)
-    os.makedirs("outputs", exist_ok=True)
-
-    X_train, X_test, y_train, y_test = load_data()
+    print(
+        "\nTraining final XGBoost candidate model..."
+    )
 
     model = build_model()
 
-    cv_results = run_cross_validation(model, X_train, y_train)
-
-    print("\nTraining final XGBoost model...")
-    model.fit(X_train, y_train)
-
-    test_results, cm, report = evaluate_model(model, X_test, y_test)
-
-    dump(model, MODEL_PATH)
-    print("\nModel saved to:", MODEL_PATH)
-
-    save_roc_curve(model, X_test, y_test)
-    save_feature_importance(model, X_train.columns)
-    save_results(cv_results, test_results, cm, report)
-
-    print("\nXGBoost training completed successfully.")
-    print("=" * 70)
+    model.fit(
+        X_train_smote,
+        y_train_smote,
+    )
 
     return model
+
+
+# ==========================================================
+# SAVE OUTPUTS
+# ==========================================================
+
+def save_feature_importance(
+    model,
+    feature_names,
+):
+    """
+    Save XGBoost feature importance values.
+    """
+
+    importance_df = pd.DataFrame(
+        {
+            "Feature": feature_names,
+            "Importance": (
+                model.feature_importances_
+            ),
+        }
+    ).sort_values(
+        by="Importance",
+        ascending=False,
+    )
+
+    importance_df.to_csv(
+        FEATURE_IMPORTANCE_PATH,
+        index=False,
+    )
+
+    print(
+        "Feature importance saved to:",
+        FEATURE_IMPORTANCE_PATH,
+    )
+
+
+def save_results(
+    cv_results,
+):
+    """
+    Save cross-validation results.
+
+    No test metrics are saved here because the model has not
+    yet been selected.
+    """
+
+    with open(
+        RESULT_PATH,
+        mode="w",
+        encoding="utf-8",
+    ) as result_file:
+
+        result_file.write(
+            "XGBOOST MODEL RESULTS\n"
+        )
+
+        result_file.write(
+            "=====================\n\n"
+        )
+
+        result_file.write(
+            "Model-selection methodology\n"
+        )
+
+        result_file.write(
+            "---------------------------\n"
+        )
+
+        result_file.write(
+            "SMOTE was applied inside each "
+            "cross-validation training fold.\n"
+        )
+
+        result_file.write(
+            "The test set was not used during "
+            "cross-validation or model selection.\n\n"
+        )
+
+        result_file.write(
+            "5-Fold Cross-Validation Results\n"
+        )
+
+        result_file.write(
+            "--------------------------------\n"
+        )
+
+        for metric, value in cv_results.items():
+            result_file.write(
+                f"{metric}: {value:.6f}\n"
+            )
+
+        result_file.write(
+            "\nFinal test-set results are produced only "
+            "for the selected model in compare_models.py.\n"
+        )
+
+    print(
+        "Cross-validation results saved to:",
+        RESULT_PATH,
+    )
+
+
+# ==========================================================
+# MAIN TRAINING FUNCTION
+# ==========================================================
+
+def train_xgboost():
+    """
+    Run XGBoost cross-validation and train the final
+    candidate model.
+    """
+
+    print("\n" + "=" * 70)
+    print("STEP: XGBOOST TRAINING")
+    print("=" * 70)
+
+    os.makedirs(
+        "models",
+        exist_ok=True,
+    )
+
+    os.makedirs(
+        "outputs",
+        exist_ok=True,
+    )
+
+    X_train, y_train = (
+        load_training_data()
+    )
+
+    cv_results = run_cross_validation(
+        X_train,
+        y_train,
+    )
+
+    model = train_final_candidate(
+        X_train,
+        y_train,
+    )
+
+    dump(
+        model,
+        MODEL_PATH,
+    )
+
+    print(
+        "\nXGBoost candidate saved to:",
+        MODEL_PATH,
+    )
+
+    save_feature_importance(
+        model=model,
+        feature_names=X_train.columns,
+    )
+
+    save_results(
+        cv_results=cv_results,
+    )
+
+    print(
+        "\nXGBoost candidate training "
+        "completed successfully."
+    )
+
+    print("=" * 70)
+
+    return {
+        "model_name": "XGBoost",
+        "model": model,
+        "cv_results": cv_results,
+        "model_path": MODEL_PATH,
+    }
 
 
 if __name__ == "__main__":

@@ -1,0 +1,48 @@
+{
+    "timestamp": "2026-07-18T16:44:54+01:00",
+    "session_id": "test_session",
+    "module": "computer_vision",
+    "status": "successful",
+    "runtime_usage": "This file is an optional record. The real-time fusion module should receive the CV result directly in memory.",
+    "cv_result": {
+        "cv_available": true,
+        "cv_score": 0.2003,
+        "cv_score_percentage": 20.03,
+        "negative_emotion_mass": 0.4571,
+        "dominant_emotion": "neutral",
+        "dominant_confidence": 0.5427,
+        "valid_frame_ratio": 1.0,
+        "frames_requested": 15,
+        "frames_analysed": 15,
+        "frames_rejected": 0,
+        "model_name": "DeepFace pretrained facial-expression model",
+        "detector_backend": "opencv",
+        "reason": null
+    },
+    "score_details": {
+        "visual_negative_affect_score": 0.2003,
+        "visual_negative_affect_percentage": 20.03,
+        "weighted_negative_component": 0.2004,
+        "happiness_reduction": 0.0,
+        "negative_emotion_mass": 0.4571,
+        "dominant_emotion": "neutral",
+        "dominant_confidence": 0.5427
+    },
+    "disclaimer": "This score represents visual facial-expression evidence only. It does not independently diagnose burnout, stress, depression, or anxiety.",
+    "emotion_analysis": {
+        "status": "Successful",
+        "frames_requested": 15,
+        "frames_analysed": 15,
+        "frames_rejected": 0,
+        "valid_frame_ratio": 1.0,
+        "averaged_emotions": {
+            "angry": 0.0251,
+            "disgust": 0.0,
+            "fear": 0.1011,
+            "happy": 0.0002,
+            "sad": 0.3309,
+            "surprise": 0.0,
+            "neutral": 0.5427
+        }
+    }
+}
