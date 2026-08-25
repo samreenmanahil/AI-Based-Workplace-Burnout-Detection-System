@@ -1,39 +1,47 @@
 """
-Runtime application for the multimodal burnout assessment.
+Standalone CV assessment runner.
 
-This file will later connect:
-
-1. Machine Learning prediction
-2. NLP prediction
-3. Computer Vision prediction
-4. Fusion model
-5. Complete assessment saving
+This version does not open a webcam.
+It analyses an image file supplied by the user.
 """
+
+from __future__ import annotations
+
+from pathlib import Path
 
 from computer_vision.cv_pipeline import run_cv_pipeline
 
 
-def run_assessment() -> None:
+def run_assessment(image_path: str | Path) -> None:
     """
-    Run one complete burnout assessment.
+    Run one Computer Vision assessment using an existing image.
 
-    At this stage, only the Computer Vision module is connected.
-    ML, NLP and fusion will be connected after their prediction
-    functions are ready.
+    Parameters
+    ----------
+    image_path:
+        Path to a JPG, JPEG, or PNG face image.
     """
 
     print("\n" + "=" * 70)
-    print("MULTIMODAL BURNOUT ASSESSMENT")
+    print("COMPUTER VISION ASSESSMENT")
     print("=" * 70)
 
-    print("\nStep 1: Running Computer Vision module...")
+    path = Path(image_path)
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Image file not found: {path}"
+        )
+
+    print(f"\nAnalysing image: {path}")
 
     cv_result = run_cv_pipeline(
-        display_result=True
+        image_path=path,
+        display_result=False,
     )
 
     print("\n" + "-" * 70)
-    print("CV RESULT RETURNED TO APPLICATION")
+    print("CV RESULT")
     print("-" * 70)
 
     print(
@@ -61,13 +69,12 @@ def run_assessment() -> None:
         f"{cv_result.get('valid_frame_ratio')}"
     )
 
-    print("\nAssessment test completed.")
-
-    print(
-        "\nNote: ML, NLP, fusion and complete-result saving "
-        "will be connected in the next stages."
-    )
+    print("\nAssessment completed.")
 
 
 if __name__ == "__main__":
-    run_assessment()
+    image_file = input(
+        "Enter the full path of a face image: "
+    ).strip()
+
+    run_assessment(image_file)

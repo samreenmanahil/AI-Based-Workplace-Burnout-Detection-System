@@ -1,0 +1,154 @@
+{
+  "assessment_id": "d3f55f55d66b4cecbe63e0eac981cbca",
+  "created_at_utc": "2026-08-02T21:44:14.325331+00:00",
+  "employee_data": {
+    "age": 25,
+    "gender": "Female",
+    "job_role": "Frontend Developer",
+    "experience_years": 1.0,
+    "company_size": "MNC",
+    "work_mode": "Remote",
+    "work_hours_per_week": 40.0,
+    "overtime_hours": 2.0,
+    "meetings_per_day": 1.0,
+    "deadlines_missed": 0.0,
+    "screen_time_hours": 7.0,
+    "caffeine_intake": 2.0,
+    "job_satisfaction": 5.0,
+    "manager_support": 2.0,
+    "work_life_balance": 5.0,
+    "sleep_hours": 7.0,
+    "physical_activity_days": 3.0,
+    "social_support_score": 2.0,
+    "has_therapy": 0,
+    "stress_level": 5.0,
+    "anxiety_score": 5.0,
+    "depression_score": 5.0,
+    "seeks_professional_help": 0
+  },
+  "feedback_text": "The work isn't too hard, but I feel pretty isolated and don't get much support from my manager",
+  "ml_result": {
+    "ml_available": true,
+    "ml_score": 0.01224555354565382,
+    "ml_percentage": 1.224555354565382,
+    "prediction": 0,
+    "risk_label": "Low burnout risk",
+    "threshold": 0.5,
+    "pipeline_name": "feature_engineered",
+    "model_type": "XGBClassifier",
+    "feature_count": 42,
+    "error": null,
+    "available": true
+  },
+  "nlp_result": {
+    "model_name": "typeform/distilbert-base-uncased-mnli",
+    "model_method": "DistilBERT MNLI Zero-Shot Classification",
+    "feedback": "The work isn't too hard, but I feel pretty isolated and don't get much support from my manager",
+    "category_scores": {
+      "job dissatisfaction": 0.6223,
+      "neutral workplace experience": 0.3958,
+      "workplace stress and overload": 0.3913,
+      "emotional exhaustion and burnout": 0.3859,
+      "positive workplace wellbeing": 0.2257
+    },
+    "dominant_category": "job dissatisfaction",
+    "nlp_burnout_signal": 0.35,
+    "fusion_score": 0.35,
+    "risk_threshold": 0.5,
+    "nlp_risk_level": "Low Burnout Risk",
+    "interpretation": "The feedback indicates job dissatisfaction, but the textual evidence does not reach the threshold for an elevated burnout-risk classification.",
+    "available": true,
+    "nlp_score": 0.35,
+    "prediction": 0,
+    "label": "Low Burnout Risk",
+    "error": null
+  },
+  "cv_result": {
+    "cv_available": true,
+    "cv_score": 0.2685,
+    "cv_score_percentage": 26.85,
+    "negative_emotion_mass": 0.9964,
+    "dominant_emotion": "fear",
+    "dominant_confidence": 0.7714,
+    "valid_frame_ratio": 1.0,
+    "frames_requested": 1,
+    "frames_analysed": 1,
+    "frames_rejected": 0,
+    "model_name": "DeepFace pretrained facial-expression model",
+    "detector_backend": "opencv",
+    "score_details": {
+      "visual_negative_affect_score": 0.2685,
+      "visual_negative_affect_percentage": 26.85,
+      "weighted_negative_component": 0.2686,
+      "happiness_reduction": 0.0001,
+      "negative_emotion_mass": 0.9964,
+      "dominant_emotion": "fear",
+      "dominant_confidence": 0.7714,
+      "normalised_emotions": {
+        "angry": 0.0117,
+        "disgust": 0.0061,
+        "fear": 0.7714,
+        "happy": 0.0004,
+        "sad": 0.2072,
+        "surprise": 0.0,
+        "neutral": 0.0033
+      }
+    },
+    "disclaimer": "This score represents visual facial-expression evidence only. It does not independently diagnose burnout, stress, depression, or anxiety.",
+    "available": true,
+    "prediction": 0,
+    "emotion_analysis": {
+      "status": "success",
+      "model_name": "DeepFace pretrained facial-expression model",
+      "detector_backend": "opencv",
+      "frames_requested": 1,
+      "frames_analysed": 1,
+      "frames_rejected": 0,
+      "valid_frame_ratio": 1.0,
+      "averaged_emotions": {
+        "angry": 0.011736499518111506,
+        "disgust": 0.006065167399638054,
+        "fear": 0.7713794218534541,
+        "happy": 0.0003545295594563766,
+        "sad": 0.2071741163334422,
+        "surprise": 3.783110987501947e-05,
+        "neutral": 0.0032524342260227446
+      },
+      "dominant_emotion": "fear",
+      "dominant_confidence": 0.7713794218534541,
+      "face_region": {
+        "x": 490,
+        "y": 3,
+        "w": 69,
+        "h": 69,
+        "left_eye": null,
+        "right_eye": null
+      },
+      "failed_frame_details": []
+    }
+  },
+  "fusion_result": {
+    "available": true,
+    "fusion_score": 0.16482277677282692,
+    "prediction": 0,
+    "risk_band": "Low",
+    "threshold": 0.5,
+    "scores_used": {
+      "ml": 0.01224555354565382,
+      "nlp": 0.35,
+      "cv": 0.2685
+    },
+    "weights_used": {
+      "ml": 0.5,
+      "nlp": 0.3,
+      "cv": 0.2
+    },
+    "weighted_contributions": {
+      "ml": 0.00612277677282691,
+      "nlp": 0.105,
+      "cv": 0.053700000000000005
+    },
+    "missing_modalities": [],
+    "method": "normalised weighted average"
+  }
+}

@@ -1,55 +1,105 @@
+"""
+cv_predict.py
+
+Adapter between Streamlit camera/upload input and computer_vision.cv_pipeline.
+
+This version:
+- sends the Streamlit image directly to the CV pipeline;
+- never asks the CV pipeline to open another camera;
+- safely handles None scores;
+- prints a complete traceback in the terminal when CV fails.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
-import importlib
-import inspect
-import tempfile
+import traceback
 
 import numpy as np
 from PIL import Image
 
+from computer_vision.cv_pipeline import run_cv_pipeline
+
+
+def _safe_float(value: Any) -> float | None:
+    """Return a finite float, or None when conversion is impossible."""
+    if value is None:
+        return None
+
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+
+    if not np.isfinite(number):
+        return None
+
+    return number
+
 
 def _normalise_existing_result(result: Any) -> dict[str, Any]:
-    """
-    Convert different existing CV-pipeline outputs into one standard format.
-    """
-
+    """Convert the CV pipeline output into the format expected by app.py."""
     if isinstance(result, (int, float, np.floating)):
-        score = float(result)
+        score = _safe_float(result)
+
+        if score is None:
+            raise ValueError("The CV pipeline returned an invalid numeric score.")
+
+        if 1.0 < score <= 100.0:
+            score /= 100.0
+
+        score = max(0.0, min(1.0, score))
+
         return {
             "available": True,
-            "cv_score": max(0.0, min(1.0, score)),
+            "cv_available": True,
+            "cv_score": score,
             "prediction": int(score >= 0.50),
         }
 
     if not isinstance(result, dict):
-        raise TypeError("The CV pipeline must return a dictionary or number.")
+        raise TypeError(
+            "The CV pipeline must return a dictionary or numeric score."
+        )
 
-    score_keys = [
+    if result.get("cv_available") is False:
+        reason = (
+            result.get("reason")
+            or result.get("error")
+            or "The CV analysis was unsuccessful."
+        )
+        raise RuntimeError(str(reason))
+
+    score_keys = (
         "cv_score",
+        "visual_negative_affect_score",
         "visual_stress_score",
         "stress_score",
         "burnout_score",
         "probability",
         "score",
-    ]
+    )
 
-    score = None
+    score: float | None = None
 
     for key in score_keys:
-        if key in result:
-            score = float(result[key])
+        if key not in result:
+            continue
+
+        candidate = _safe_float(result.get(key))
+
+        if candidate is not None:
+            score = candidate
             break
 
     if score is None:
         raise KeyError(
-            "CV result does not contain a recognised score key. "
-            f"Expected one of: {score_keys}"
+            "CV result does not contain a usable numeric score. "
+            f"Expected one of: {list(score_keys)}"
         )
 
-    # Convert percentage-like values to 0-1.
-    if score > 1.0 and score <= 100.0:
+    if 1.0 < score <= 100.0:
         score /= 100.0
 
     score = max(0.0, min(1.0, score))
@@ -58,7 +108,9 @@ def _normalise_existing_result(result: Any) -> dict[str, Any]:
     normalised.update(
         {
             "available": True,
+            "cv_available": True,
             "cv_score": score,
+            "cv_score_percentage": round(score * 100.0, 2),
             "prediction": int(score >= 0.50),
         }
     )
@@ -66,60 +118,20 @@ def _normalise_existing_result(result: Any) -> dict[str, Any]:
     return normalised
 
 
-def _save_uploaded_image(uploaded_image: Any) -> Path:
-    """
-    Save a Streamlit UploadedFile/CameraInput to a temporary image file.
-    """
+def _read_streamlit_image(uploaded_image: Any) -> Image.Image:
+    """Read a Streamlit CameraInput/UploadedFile as an independent PIL image."""
+    try:
+        if hasattr(uploaded_image, "seek"):
+            uploaded_image.seek(0)
 
-    image = Image.open(uploaded_image).convert("RGB")
+        image = Image.open(uploaded_image).convert("RGB")
+        image.load()
+        return image.copy()
 
-    temp_file = tempfile.NamedTemporaryFile(
-        suffix=".jpg",
-        delete=False,
-    )
-    temp_path = Path(temp_file.name)
-    temp_file.close()
-
-    image.save(temp_path, format="JPEG", quality=95)
-    return temp_path
-
-
-def _call_existing_cv_pipeline(image_path: Path) -> Any:
-    """
-    Call the user's existing computer_vision.cv_pipeline.run_cv_pipeline.
-
-    The adapter supports common parameter names:
-    image_path, file_path, path, image, frame.
-    """
-
-    module = importlib.import_module("computer_vision.cv_pipeline")
-    function = getattr(module, "run_cv_pipeline")
-    signature = inspect.signature(function)
-    parameter_names = list(signature.parameters)
-
-    if not parameter_names:
-        return function()
-
-    image = Image.open(image_path).convert("RGB")
-    frame = np.asarray(image)
-
-    kwargs: dict[str, Any] = {}
-
-    for name in parameter_names:
-        lowered = name.lower()
-
-        if lowered in {"image_path", "file_path", "path"}:
-            kwargs[name] = str(image_path)
-        elif lowered in {"image", "pil_image"}:
-            kwargs[name] = image
-        elif lowered in {"frame", "image_array", "array"}:
-            kwargs[name] = frame
-
-    if kwargs:
-        return function(**kwargs)
-
-    # Last-resort positional call.
-    return function(str(image_path))
+    except Exception as exc:
+        raise ValueError(
+            "The captured image could not be read. Please take the photo again."
+        ) from exc
 
 
 def analyse_face_image(
@@ -127,50 +139,39 @@ def analyse_face_image(
     project_root: str | Path,
 ) -> dict[str, Any]:
     """
-    Analyse a captured/uploaded face using the existing CV pipeline.
+    Analyse the photo captured inside Streamlit.
 
-    Required existing function:
-        computer_vision/cv_pipeline.py
-        def run_cv_pipeline(...)
-
-    This file is an adapter; it does not invent a dummy CV score.
+    project_root is retained because app.py already supplies it.
     """
+    del project_root
 
     if uploaded_image is None:
         return {
             "available": False,
+            "cv_available": False,
             "error": "No face image was supplied.",
         }
 
-    temp_path: Path | None = None
-
     try:
-        temp_path = _save_uploaded_image(uploaded_image)
-        raw_result = _call_existing_cv_pipeline(temp_path)
-        result = _normalise_existing_result(raw_result)
-        result["temporary_image_path"] = str(temp_path)
-        return result
+        image = _read_streamlit_image(uploaded_image)
 
-    except ModuleNotFoundError:
-        return {
-            "available": False,
-            "error": (
-                "computer_vision.cv_pipeline could not be imported. "
-                "Keep your computer_vision folder in the project root and "
-                "ensure cv_pipeline.py contains run_cv_pipeline()."
-            ),
-        }
+        # Pass the PIL image directly. run_cv_pipeline will not open a webcam.
+        raw_result = run_cv_pipeline(
+            image=image,
+            display_result=False,
+        )
+
+        return _normalise_existing_result(raw_result)
 
     except Exception as exc:
+        print("\n" + "=" * 72)
+        print("COMPUTER VISION MODULE ERROR")
+        print("=" * 72)
+        traceback.print_exc()
+        print("=" * 72 + "\n")
+
         return {
             "available": False,
+            "cv_available": False,
             "error": f"CV analysis failed: {exc}",
         }
-
-    finally:
-        # The temporary image is removed after processing.
-        if temp_path is not None and temp_path.exists():
-            try:
-                temp_path.unlink()
-            except OSError:
-                pass

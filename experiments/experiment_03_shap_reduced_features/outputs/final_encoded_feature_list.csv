@@ -1,0 +1,38 @@
+feature_number,encoded_feature
+1,experience_years
+2,work_hours_per_week
+3,overtime_hours
+4,meetings_per_day
+5,job_satisfaction
+6,manager_support
+7,work_life_balance
+8,sleep_hours
+9,physical_activity_days
+10,social_support_score
+11,has_therapy
+12,stress_level
+13,anxiety_score
+14,depression_score
+15,seeks_professional_help
+16,mental_health_index
+17,workload_index
+18,work_life_support_index
+19,screen_workload_interaction
+20,gender_Female
+21,gender_Male
+22,gender_Non-binary
+23,job_role_Backend Developer
+24,job_role_Data Scientist
+25,job_role_DevOps
+26,job_role_Frontend Developer
+27,job_role_ML Engineer
+28,job_role_Product Manager
+29,job_role_QA Engineer
+30,job_role_Software Engineer
+31,company_size_Large
+32,company_size_MNC
+33,company_size_Mid-size
+34,company_size_Startup
+35,work_mode_Hybrid
+36,work_mode_Onsite
+37,work_mode_Remote

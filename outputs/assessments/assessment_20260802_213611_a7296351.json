@@ -1,0 +1,154 @@
+{
+  "assessment_id": "a72963518cbd4dbf9f20b210301accad",
+  "created_at_utc": "2026-08-02T21:36:11.177030+00:00",
+  "employee_data": {
+    "age": 40,
+    "gender": "Female",
+    "job_role": "DevOps",
+    "experience_years": 12.0,
+    "company_size": "MNC",
+    "work_mode": "Onsite",
+    "work_hours_per_week": 37.0,
+    "overtime_hours": 12.0,
+    "meetings_per_day": 6.0,
+    "deadlines_missed": 2.0,
+    "screen_time_hours": 10.0,
+    "caffeine_intake": 4.0,
+    "job_satisfaction": 2.0,
+    "manager_support": 2.0,
+    "work_life_balance": 2.0,
+    "sleep_hours": 5.0,
+    "physical_activity_days": 1.0,
+    "social_support_score": 2.0,
+    "has_therapy": 0,
+    "stress_level": 8.0,
+    "anxiety_score": 8.0,
+    "depression_score": 8.0,
+    "seeks_professional_help": 0
+  },
+  "feedback_text": "Things are okay, I'm managing fine and staying positive despite the busy schedule",
+  "ml_result": {
+    "ml_available": true,
+    "ml_score": 0.8720534443855286,
+    "ml_percentage": 87.20534443855286,
+    "prediction": 1,
+    "risk_label": "Elevated burnout risk",
+    "threshold": 0.5,
+    "pipeline_name": "feature_engineered",
+    "model_type": "XGBClassifier",
+    "feature_count": 42,
+    "error": null,
+    "available": true
+  },
+  "nlp_result": {
+    "model_name": "typeform/distilbert-base-uncased-mnli",
+    "model_method": "DistilBERT MNLI Zero-Shot Classification",
+    "feedback": "Things are okay, I'm managing fine and staying positive despite the busy schedule",
+    "category_scores": {
+      "positive workplace wellbeing": 0.9954,
+      "neutral workplace experience": 0.6144,
+      "job dissatisfaction": 0.1291,
+      "workplace stress and overload": 0.0426,
+      "emotional exhaustion and burnout": 0.0001
+    },
+    "dominant_category": "positive workplace wellbeing",
+    "nlp_burnout_signal": 0.0,
+    "fusion_score": 0.0,
+    "risk_threshold": 0.5,
+    "nlp_risk_level": "Low Burnout Risk",
+    "interpretation": "The employee feedback primarily indicates positive workplace wellbeing. The NLP module therefore identifies a low textual burnout-risk signal.",
+    "available": true,
+    "nlp_score": 0.0,
+    "prediction": 0,
+    "label": "Low Burnout Risk",
+    "error": null
+  },
+  "cv_result": {
+    "cv_available": true,
+    "cv_score": 0.2216,
+    "cv_score_percentage": 22.16,
+    "negative_emotion_mass": 0.8818,
+    "dominant_emotion": "fear",
+    "dominant_confidence": 0.6371,
+    "valid_frame_ratio": 1.0,
+    "frames_requested": 1,
+    "frames_analysed": 1,
+    "frames_rejected": 0,
+    "model_name": "DeepFace pretrained facial-expression model",
+    "detector_backend": "opencv",
+    "score_details": {
+      "visual_negative_affect_score": 0.2216,
+      "visual_negative_affect_percentage": 22.16,
+      "weighted_negative_component": 0.2224,
+      "happiness_reduction": 0.0008,
+      "negative_emotion_mass": 0.8818,
+      "dominant_emotion": "fear",
+      "dominant_confidence": 0.6371,
+      "normalised_emotions": {
+        "angry": 0.1562,
+        "disgust": 0.0415,
+        "fear": 0.6371,
+        "happy": 0.0032,
+        "sad": 0.047,
+        "surprise": 0.0023,
+        "neutral": 0.1127
+      }
+    },
+    "disclaimer": "This score represents visual facial-expression evidence only. It does not independently diagnose burnout, stress, depression, or anxiety.",
+    "available": true,
+    "prediction": 0,
+    "emotion_analysis": {
+      "status": "success",
+      "model_name": "DeepFace pretrained facial-expression model",
+      "detector_backend": "opencv",
+      "frames_requested": 1,
+      "frames_analysed": 1,
+      "frames_rejected": 0,
+      "valid_frame_ratio": 1.0,
+      "averaged_emotions": {
+        "angry": 0.15616635126677492,
+        "disgust": 0.04152119330890931,
+        "fear": 0.6370703800450611,
+        "happy": 0.003222188116347651,
+        "sad": 0.047027250642856684,
+        "surprise": 0.0022955776551342962,
+        "neutral": 0.112697058964916
+      },
+      "dominant_emotion": "fear",
+      "dominant_confidence": 0.6370703800450611,
+      "face_region": {
+        "x": 449,
+        "y": 0,
+        "w": 72,
+        "h": 72,
+        "left_eye": null,
+        "right_eye": null
+      },
+      "failed_frame_details": []
+    }
+  },
+  "fusion_result": {
+    "available": true,
+    "fusion_score": 0.4803467221927643,
+    "prediction": 0,
+    "risk_band": "Moderate",
+    "threshold": 0.5,
+    "scores_used": {
+      "ml": 0.8720534443855286,
+      "nlp": 0.0,
+      "cv": 0.2216
+    },
+    "weights_used": {
+      "ml": 0.5,
+      "nlp": 0.3,
+      "cv": 0.2
+    },
+    "weighted_contributions": {
+      "ml": 0.4360267221927643,
+      "nlp": 0.0,
+      "cv": 0.04432
+    },
+    "missing_modalities": [],
+    "method": "normalised weighted average"
+  }
+}

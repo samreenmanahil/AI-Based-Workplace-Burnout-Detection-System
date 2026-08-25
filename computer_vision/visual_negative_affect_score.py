@@ -91,12 +91,13 @@ def normalise_emotion_probabilities(
     for emotion in SUPPORTED_EMOTIONS:
         raw_value = emotion_scores.get(emotion, 0.0)
 
-        try:
-            numeric_value = float(raw_value)
-        except (TypeError, ValueError) as exc:
-            raise ValueError(
-                f"Invalid probability for emotion '{emotion}': {raw_value}"
-            ) from exc
+        if raw_value is None:
+            numeric_value = 0.0
+        else:
+            try:
+                numeric_value = float(raw_value)
+            except (TypeError, ValueError):
+                numeric_value = 0.0
 
         if numeric_value < 0:
             raise ValueError(

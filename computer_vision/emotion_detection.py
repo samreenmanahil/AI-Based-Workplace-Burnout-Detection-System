@@ -42,40 +42,49 @@ def normalise_emotion_scores(
     Convert DeepFace emotion percentages into probabilities
     whose total equals 1.0.
 
-    Parameters
-    ----------
-    raw_emotions : dict
-
-    Returns
-    -------
-    dict
-        Normalised emotion probabilities.
+    Missing, None, invalid, negative, NaN and infinite values
+    are safely treated as zero.
     """
+
+    if not isinstance(raw_emotions, dict):
+        raise TypeError(
+            "DeepFace emotion scores must be returned as a dictionary."
+        )
 
     cleaned_scores: Dict[str, float] = {}
 
     for emotion in SUPPORTED_EMOTIONS:
+        raw_value = raw_emotions.get(emotion, 0.0)
 
-        value = float(
-            raw_emotions.get(emotion, 0.0)
-        )
+        if raw_value is None:
+            numeric_value = 0.0
+        else:
+            try:
+                numeric_value = float(raw_value)
+            except (TypeError, ValueError):
+                numeric_value = 0.0
 
-        if value < 0:
-            value = 0.0
+        if not np.isfinite(numeric_value):
+            numeric_value = 0.0
 
-        cleaned_scores[emotion] = value
+        if numeric_value < 0.0:
+            numeric_value = 0.0
+
+        cleaned_scores[emotion] = numeric_value
 
     total = sum(cleaned_scores.values())
 
-    if total <= 0:
+    if total <= 0.0:
         raise RuntimeError(
-            "DeepFace returned invalid emotion scores."
+            "DeepFace did not return usable facial-emotion scores. "
+            "Please use a clear, front-facing image with suitable lighting."
         )
 
     return {
         emotion: value / total
         for emotion, value in cleaned_scores.items()
     }
+
 
 
 # ==========================================================
@@ -86,7 +95,7 @@ def analyse_single_frame(
     frame: np.ndarray,
 ) -> Dict[str, Any]:
     """
-    Analyse one webcam frame using the pretrained
+    Analyse one supplied image frame using the pretrained
     DeepFace emotion model.
 
     Parameters
@@ -199,7 +208,7 @@ def analyse_frame_sequence(
     frames: List[np.ndarray],
 ) -> Dict[str, Any]:
     """
-    Analyse multiple webcam frames and calculate one stable
+    Analyse multiple supplied frames and calculate one stable
     averaged facial-emotion result.
 
     Invalid frames are rejected when:
@@ -420,136 +429,3 @@ def analyse_frame_sequence(
         ),
 
     }
-
-
-# ==========================================================
-# Optional Testing Function
-# (Continues in Part 3)
-# ==========================================================
-def test_emotion_detection() -> None:
-    """
-    Test the complete multi-frame emotion-detection module.
-
-    This function:
-    1. Captures multiple webcam frames
-    2. Analyses every valid frame with DeepFace
-    3. Averages the emotion probabilities
-    4. Prints the stable final emotion result
-    """
-
-    from computer_vision.capture import (
-        capture_frame_sequence,
-    )
-
-    print("\n" + "=" * 60)
-    print("DEEPFACE MULTI-FRAME EMOTION TEST")
-    print("=" * 60)
-
-    try:
-
-        frames = capture_frame_sequence()
-
-        if not frames:
-
-            print("Test cancelled.")
-            return
-
-        result = analyse_frame_sequence(
-            frames
-        )
-
-        print("\nStatus: Successful")
-
-        print(
-            f"Model: "
-            f"{result['model_name']}"
-        )
-
-        print(
-            f"Detector backend: "
-            f"{result['detector_backend']}"
-        )
-
-        print(
-            f"Frames requested: "
-            f"{result['frames_requested']}"
-        )
-
-        print(
-            f"Frames analysed: "
-            f"{result['frames_analysed']}"
-        )
-
-        print(
-            f"Frames rejected: "
-            f"{result['frames_rejected']}"
-        )
-
-        print(
-            f"Valid-frame ratio: "
-            f"{result['valid_frame_ratio'] * 100:.2f}%"
-        )
-
-        print(
-            f"Dominant emotion: "
-            f"{result['dominant_emotion']}"
-        )
-
-        print(
-            f"Dominant confidence: "
-            f"{result['dominant_confidence'] * 100:.2f}%"
-        )
-
-        print("\nAveraged emotion probabilities")
-        print("-" * 60)
-
-        for emotion, probability in result[
-            "averaged_emotions"
-        ].items():
-
-            print(
-                f"{emotion.capitalize():10}: "
-                f"{probability:.4f} "
-                f"({probability * 100:.2f}%)"
-            )
-
-        if result["failed_frame_details"]:
-
-            print("\nRejected frame details")
-            print("-" * 60)
-
-            for failed_frame in result[
-                "failed_frame_details"
-            ]:
-
-                print(
-                    f"Frame "
-                    f"{failed_frame['frame_number']}: "
-                    f"{failed_frame['reason']}"
-                )
-
-        print("\nImportant:")
-        print(
-            "The dominant emotion is calculated from "
-            "the averaged probabilities across all valid "
-            "frames."
-        )
-
-        print(
-            "This module detects facial-expression "
-            "patterns only. It does not diagnose burnout, "
-            "stress, depression or anxiety."
-        )
-
-    except Exception as error:
-
-        print("\nStatus: Failed")
-
-        print(
-            f"Reason: {error}"
-        )
-
-
-if __name__ == "__main__":
-
-    test_emotion_detection()
